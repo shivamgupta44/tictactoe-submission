@@ -1,0 +1,74 @@
+<div class="wrapper">
+  <h1>Tic Tac Toe</h1>
+
+  <div class="mode-toggle">
+    <button [class.active]="mode === 'TwoPlayer'" (click)="switchMode('TwoPlayer')">Two Player</button>
+    <button [class.active]="mode === 'Computer'" (click)="switchMode('Computer')">vs Computer</button>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <div class="layout" *ngIf="game">
+    <div class="left">
+
+      <div class="status" [class.won]="game.status === 'Won'" [class.draw]="game.status === 'Draw'">
+        {{ statusMsg }}
+      </div>
+
+      <div class="board">
+        <button
+          *ngFor="let cell of game.board; let i = index"
+          class="cell"
+          [class.x]="cell === 'X'"
+          [class.o]="cell === 'O'"
+          [class.highlight]="isWinCell(i)"
+          [disabled]="!!cell || game.status !== 'InProgress' || (mode === 'Computer' && game.currentPlayer === 'O')"
+          (click)="clickCell(i)"
+        >{{ cell }}</button>
+      </div>
+
+      <div class="actions">
+        <button (click)="undo()" [disabled]="!canUndo">Undo Last Move</button>
+        <button (click)="resetGame()">Reset Game</button>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h3>Scoreboard</h3>
+        <div class="scores">
+          <div class="score-item">
+            <span class="label">X Wins</span>
+            <span class="val x">{{ scoreboard.xWins }}</span>
+          </div>
+          <div class="score-item">
+            <span class="label">O Wins</span>
+            <span class="val o">{{ scoreboard.oWins }}</span>
+          </div>
+          <div class="score-item">
+            <span class="label">Draws</span>
+            <span class="val">{{ scoreboard.draws }}</span>
+          </div>
+        </div>
+        <button class="reset-score" (click)="resetScore()">Reset Scoreboard</button>
+      </div>
+
+      <div class="card">
+        <h3>Move History</h3>
+        <div class="history" *ngIf="game.moveHistory.length > 0; else noMoves">
+          <div class="history-head">
+            <span>#</span><span>Player</span><span>Position</span>
+          </div>
+          <div class="history-row" *ngFor="let m of game.moveHistory">
+            <span>{{ m.number }}</span>
+            <span [class.x]="m.player === 'X'" [class.o]="m.player === 'O'">{{ m.player }}</span>
+            <span>{{ m.position }}</span>
+          </div>
+        </div>
+        <ng-template #noMoves>
+          <p class="no-moves">No moves yet</p>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
